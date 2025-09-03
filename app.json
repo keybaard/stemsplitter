@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "StemSplitter",
+    "slug": "stemsplitter",
+    "scheme": "stemsplitter",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/images/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "UIBackgroundModes": ["audio"]
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "permissions": ["FOREGROUND_SERVICE_MEDIA_PLAYBACK"]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-av"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "EXPO_PUBLIC_SUPABASE_URL": "https://huygkcvmfzayxqhcounw.supabase.co",
+      "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh1eWdrY3ZtZnpheXhxaGNvdW53Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY4NDQ1MjAsImV4cCI6MjA3MjQyMDUyMH0.li7QBOUurcKE_Dy4mpt4VRcqOTnTkgT5N3LbBH2Rssk",
+      "EXPO_PUBLIC_API_BASE_URL": "https://huygkcvmfzayxqhcounw.supabase.co/functions/v1",
+      "APP_ENV": "prod"
+    }
+  }
+}

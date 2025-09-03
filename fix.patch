@@ -1,0 +1,169 @@
+*** /Users/bardkristiankylland/Documents/CODING/StemSplitter/app/results.tsx
+@@
+ import { useRouter, useLocalSearchParams } from 'expo-router';
+@@
+ import { useProcessedSongs } from '@/hooks/useProcessedSongs';
+ import { ProcessedSong } from '@/types/song';
+ import * as FileSystem from 'expo-file-system';
+@@
+ export default function ResultsScreen() {
+   const router = useRouter();
+   const params = useLocalSearchParams();
+-  const { jobId, songId } = params; // Accept both jobId and songId
++  // Aksepter både jobId/sangId og direkte URIs fra History som fallback
++  const {
++    jobId,
++    songId,
++    vocalsUri: vocalsUriParam,
++    drumsUri: drumsUriParam,
++    bassUri: bassUriParam,
++    karaokeUri: karaokeUriParam,
++    processedDate: processedDateParam,
++    songTitle: songTitleParam,
++    duration: durationParam,
++  } = params as Record<string, string | undefined>;
+   const { getSongById, addSong } = useProcessedSongs();
+@@
+-  // Load job data when component mounts
++  // Load job data when component mounts
+   useEffect(() => {
+     if (jobId || songId) {
+       loadJobData();
+     }
+   }, [jobId, songId]);
+@@
+   const loadJobData = async () => {
+     try {
+       setLoading(true);
+       
+       if (jobId) {
+@@
+-      } else if (songId) {
+-        // Load from history
+-        const song = await getSongById(songId as string);
+-        if (!song) {
+-          Alert.alert('Error', 'Song not found in history.');
+-          return;
+-        }
+-        
+-        const newJobData = {
+-          id: song.id,
+-          status: 'done',
+-          created_at: song.processedDate,
+-          signed_urls: {
+-            vocals: song.vocalsUri,
+-            drums: song.drumsUri || song.vocalsUri, // Fallback
+-            bass: song.bassUri || song.vocalsUri,   // Fallback
+-            other: song.karaokeUri
+-          },
+-          localPaths: song.localPaths
+-        };
+-
+-        setJobData(newJobData);
+-        await initializeAudioTracks(newJobData);
++      } else if (songId) {
++        // Prøv å laste fra History-store først
++        const song = await getSongById(songId as string);
++
++        if (song) {
++          const newJobData = {
++            id: song.id,
++            status: 'done',
++            created_at: song.processedDate,
++            signed_urls: {
++              vocals: song.vocalsUri,
++              drums:  song.drumsUri || song.vocalsUri, // Fallback
++              bass:   song.bassUri  || song.vocalsUri, // Fallback
++              other:  song.karaokeUri,
++            },
++            localPaths: song.localPaths,
++          };
++          setJobData(newJobData);
++          await initializeAudioTracks(newJobData);
++          return;
++        }
++
++        // Fallback: bruk rute-parametere sendt fra History
++        // (disse er file://-URIs, så vi kan spille uten hydrering)
++        if (vocalsUriParam || karaokeUriParam || drumsUriParam || bassUriParam) {
++          const newJobData = {
++            id: (songId as string) || 'history-item',
++            status: 'done',
++            created_at: processedDateParam || new Date().toISOString(),
++            signed_urls: {
++              vocals: vocalsUriParam,
++              drums:  drumsUriParam || vocalsUriParam,
++              bass:   bassUriParam  || vocalsUriParam,
++              other:  karaokeUriParam,
++            },
++            localPaths: {
++              vocals: vocalsUriParam,
++              drums:  drumsUriParam || vocalsUriParam,
++              bass:   bassUriParam  || vocalsUriParam,
++              other:  karaokeUriParam,
++            },
++            title: songTitleParam,
++            durationSeconds: durationParam ? Number(durationParam) : 0,
++          };
++          setJobData(newJobData);
++          await initializeAudioTracks(newJobData);
++          return;
++        }
++
++        // Ingen data å spille av
++        Alert.alert('Error', 'Song not found in history.');
++        return;
+       }
+     } catch (error) {
+       console.error('Failed to load data:', error);
+       Alert.alert('Error', 'Failed to load audio data.');
+     } finally {
+       setLoading(false);
+     }
+   };
+@@
+-      // Add this: Check if we need to get duration from any track
++      // Hvis vi fortsatt mangler duration, hent fra første tilgjengelige track
+       if (duration === 0) {
+         for (const track of Object.values(newTracks)) {
+           if (track.sound) {
+             try {
+               const status = await track.sound.getStatusAsync();
+               if (status.isLoaded && status.durationMillis) {
+                 setDuration(status.durationMillis);
+                 console.log(' Duration set to:', status.durationMillis);
+                 break;
+               }
+             } catch (error) {
+               console.error('Failed to get track status:', error);
+             }
+           }
+         }
+       }
+     } catch (error) {
+       console.error('❌ Failed to initialize audio tracks:', error);
+       // Don't throw error, just log it
+     }
+   };
+@@
+   if (loading) {
+     return (
+       <SafeAreaView style={styles.container}>
+         <View style={styles.header}>
+           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+             <ArrowLeft size={24} color="#000" />
+           </TouchableOpacity>
+           <Text style={styles.title}>Loading...</Text>
+         </View>
+         <View style={styles.loadingContainer}>
+-          <Text>Loading processed audio...</Text>
+-          <TouchableOpacity style={styles.demoButton} onPress={loadDemoData}>
+-            <Text style={styles.demoButtonText}>Load Demo Audio</Text>
+-          </TouchableOpacity>
++          <Text>Loading processed audio...</Text>
+         </View>
+       </SafeAreaView>
+     );
+   }
+@@
+   // Styles under unchanged (behold som før). Fjern gjerne demo-knapp-styles om du vil.
